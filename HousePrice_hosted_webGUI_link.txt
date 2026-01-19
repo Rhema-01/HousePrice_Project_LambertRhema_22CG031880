@@ -7,4 +7,4 @@ ML Algorithm: Logistic Regression
 Persistence: Joblib
 
 Live URL: https://titanicsurvival-project-lambertrhema.onrender.com/
-GitHub Link: https://github.com/Rhema-01/TitanicSurvival_Project_LambertRhema_22CG031880.git
+GitHub Link: https://github.com/Rhema-01/HousePrice_Project_LambertRhema_22CG031880.git

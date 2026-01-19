@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>House Price Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%); font-family: 'Poppins', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .glass-card { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(15px); border-radius: 20px; padding: 35px; width: 100%; max-width: 450px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.1); border: 1px solid white; }
+        input { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #94a3b8; box-sizing: border-box; }
+        button { background: #0f172a; color: #facc15; padding: 15px; border: none; border-radius: 8px; width: 100%; cursor: pointer; font-weight: 600; margin-top: 10px; }
+        #res { margin-top: 25px; padding: 15px; border-radius: 10px; font-weight: 600; display: none; }
+    </style>
+</head>
+<body>
+    <div class="glass-card">
+        <h1>🏠 EstateAI</h1>
+        <p>Predict Market Value</p>
+        <form id="houseForm">
+            <input type="number" id="qual" placeholder="Quality (1-10)" min="1" max="10" required>
+            <input type="number" id="area" placeholder="Living Area (Sq Ft)" min="0" required>
+            <input type="number" id="garage" placeholder="Garage Cars" min="0" required>
+            <input type="number" id="bath" placeholder="Full Baths" min="0" required>
+            <input type="number" id="year" placeholder="Year Built" min="1800" max="2026" required>
+            <input type="number" id="bed" placeholder="Bedrooms" min="0" required>
+            <button type="submit">Estimate Price</button>
+        </form>
+        <div id="res"></div>
+    </div>
+    <script>
+        document.getElementById('houseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const resDiv = document.getElementById('res');
+            const inputs = Array.from(document.querySelectorAll('input')).map(i => parseFloat(i.value));
+
+            // NEW: Basic range and NaN check to improve reliability
+            if (inputs.some(v => Number.isNaN(v) || v < 0)) {
+                resDiv.style.display = "block";
+                resDiv.innerText = "Please enter valid, positive numbers.";
+                resDiv.style.background = "#facc15";
+                return;
+            }
+
+            resDiv.style.display = "block"; resDiv.innerText = "Analyzing Market...";
+            const response = await fetch('/predict', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({data: inputs}) });
+            const json = await response.json();
+            resDiv.innerText = "Estimated Value: " + (json.prediction || "Error");
+            resDiv.style.background = json.color || "#ef4444";
+            resDiv.style.color = "white";
+        });
+    </script>
+</body>
+</html>
